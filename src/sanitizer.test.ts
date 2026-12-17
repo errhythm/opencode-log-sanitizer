@@ -233,6 +233,21 @@ describe('redactLongStrings', () => {
     expect(redactLongStrings(overLimit, 300).count).toBe(1);
   });
 
+  it('does not treat contractions or possessives as quote openers', () => {
+    const filler = repeat('word ', 80);
+    const input = `identify the PR's method ${filler} unless it interferes, don't apply it half way.`;
+    const { text, count } = redactLongStrings(input, 300);
+    expect(text).toBe(input);
+    expect(count).toBe(0);
+  });
+
+  it('still redacts a genuine single-quoted long string after a delimiter', () => {
+    const input = `key: '${repeat('b', 400)}'`;
+    const { text, count } = redactLongStrings(input, 300);
+    expect(count).toBe(1);
+    expect(text).toContain('"redacted"');
+  });
+
   it('handles an unterminated string gracefully', () => {
     expect(() => redactLongStrings('"start of string without end', 300)).not.toThrow();
   });

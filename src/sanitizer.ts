@@ -178,6 +178,11 @@ export function redactLongStrings(
       continue;
     }
 
+    if (ch === "'" && i > 0 && /[A-Za-z0-9]/.test(text[i - 1])) {
+      i++;
+      continue;
+    }
+
     const openQuote = ch;
     let j = i + 1;
     let contentLength = 0;
